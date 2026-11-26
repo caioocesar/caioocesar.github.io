@@ -56,7 +56,7 @@ export const home: Record<Lang, HomeCopy> = {
     projectsEyebrow: '02 — In development',
     projectsTitle: 'Research and tooling',
     projectsIntro:
-      'Two private projects where I explore architecture for AI systems. The pages describe what is implemented and validated today, and mark everything else as in progress or planned.',
+      'Two private projects where I explore architecture for AI systems, and one public engineering project that modernizes a legacy game. The pages describe what is implemented and validated today, and mark everything else as in progress or planned.',
     ossEyebrow: '03 — Open source',
     ossTitle: (merged, projects) => `${merged} merged pull requests across ${projects} projects`,
     ossIntro:
@@ -128,7 +128,7 @@ export const home: Record<Lang, HomeCopy> = {
     projectsEyebrow: '02 — Em desenvolvimento',
     projectsTitle: 'Pesquisa e ferramentas',
     projectsIntro:
-      'Dois projetos privados em que exploro arquitetura para sistemas de IA. As páginas descrevem o que está implementado e validado hoje e marcam o resto como em andamento ou planejado.',
+      'Dois projetos privados em que exploro arquitetura para sistemas de IA e um projeto de engenharia público que moderniza um jogo legado. As páginas descrevem o que está implementado e validado hoje e marcam o resto como em andamento ou planejado.',
     ossEyebrow: '03 — Open source',
     ossTitle: (merged, projects) => `${merged} pull requests mesclados em ${projects} projetos`,
     ossIntro:

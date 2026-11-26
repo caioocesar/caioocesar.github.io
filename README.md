@@ -2,7 +2,7 @@
 
 My professional portfolio, published at **https://caioocesar.github.io** (English) and **https://caioocesar.github.io/pt/** (Brazilian Portuguese).
 
-It presents CatScribe Translate (the main case study), my merged open source contributions, and two private projects in development (SEON and AssetPipeline). Every claim either links to public evidence or is marked with its real status.
+It presents CatScribe Translate (the main case study), my merged open source contributions, two private projects in development (SEON and AssetPipeline) and one public, unofficial engineering project (Wheel of Time Community Mod). Every claim either links to public evidence or is marked with its real status.
 
 ## Stack
 

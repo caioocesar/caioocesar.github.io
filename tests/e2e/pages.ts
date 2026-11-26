@@ -5,6 +5,7 @@ export const neutralPaths = [
   '/projects/catscribe/',
   '/projects/seon/',
   '/projects/asset-pipeline/',
+  '/projects/wheel-of-time-community-mod/',
 ];
 
 export const allPaths = neutralPaths.flatMap((p) => [p, `/pt${p}`]);

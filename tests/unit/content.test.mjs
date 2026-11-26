@@ -76,7 +76,7 @@ const forbidden = [
   /\bdp\.st\.[A-Za-z0-9_]+/,
   /[A-Za-z]:\\(Users|GameDev|SEON|OpenSource)/,
   /@hotmail\.|@gmail\.|brilliantmachine/i,
-  /\b(Aiel|Forsaken|Wheel of Time|Saci|Boitat[aá]|Curupira|Pipoca)\b/,
+  /\b(Aiel|Forsaken|Saci|Boitat[aá]|Curupira|Pipoca)\b/,
   /seon-agent|asset-pipeline\.git|catscribe-translate-app/i,
 ];
 
@@ -85,5 +85,32 @@ test('published files contain no private data, secrets or third-party IP', async
   for (const f of files) {
     const text = await readFile(f, 'utf8');
     for (const re of forbidden) assert.doesNotMatch(text, re, `${path.relative(dist, f)} matches ${re}`);
+  }
+});
+
+// "Wheel of Time" is allowed only for the public, unofficial community project, and every page that names it
+// must say so. Other game IP (characters, factions, lore terms) stays forbidden above.
+test('Wheel of Time is only named together with an unofficial disclaimer', async () => {
+  const pages = (await walk(dist)).filter((f) => f.endsWith('.html'));
+  let named = 0;
+  for (const f of pages) {
+    const text = await readFile(f, 'utf8');
+    if (!/Wheel of Time/.test(text)) continue;
+    named++;
+    const rel = path.relative(dist, f).replaceAll(String.fromCharCode(92), '/');
+    const pt = rel.startsWith('pt/');
+    assert.match(text, pt ? /não oficial/i : /unofficial/i, `${rel} names the game without the disclaimer`);
+  }
+  assert.ok(named >= 4, 'expected the home page and the project page in both languages');
+});
+
+test('Wheel of Time project page: public repo, honest status, no screenshots, no machine paths', async () => {
+  for (const lang of ['', 'pt/']) {
+    const html = await readFile(path.join(dist, lang, 'projects', 'wheel-of-time-community-mod', 'index.html'), 'utf8');
+    assert.match(html, /https:\/\/github\.com\/caioocesar\/wot-community-mod/);
+    assert.doesNotMatch(html, /github\.com\/caioocesar\/wheel-of-time-community-mod/, 'must not link the private repository');
+    assert.doesNotMatch(html, /<img[^>]+(screenshot|gameplay)/i);
+    assert.doesNotMatch(html, /[A-Z]:[\x5c/](GameDev|Users|OpenSource)/);
+    assert.match(html, lang ? /Em desenvolvimento/i : /In development/i);
   }
 });
