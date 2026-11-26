@@ -107,7 +107,7 @@ export const home: Record<Lang, HomeCopy> = {
     contactEyebrow: '05 — Contact',
     contactTitle: 'Let’s talk',
     contactIntro:
-      'The best way to reach me is through GitHub. You can also see CatScribe Translate on its official website.',
+      'The best way to reach me is on LinkedIn. My code and contributions are on GitHub, and CatScribe Translate has its own website.',
   },
   pt: {
     heroEyebrow: 'Engenheiro Full Stack Sênior · Brasil',
@@ -179,6 +179,6 @@ export const home: Record<Lang, HomeCopy> = {
     contactEyebrow: '05 — Contato',
     contactTitle: 'Vamos conversar',
     contactIntro:
-      'A melhor forma de falar comigo é pelo GitHub. Você também pode conhecer o CatScribe Translate no site oficial.',
+      'A melhor forma de falar comigo é pelo LinkedIn. Meu código e minhas contribuições estão no GitHub, e o CatScribe Translate tem site próprio.',
   },
 };
