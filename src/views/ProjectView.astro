@@ -1,0 +1,182 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import FeatureTable from '../components/FeatureTable.astro';
+import ArchDiagram from '../components/ArchDiagram.astro';
+import { formatDate, localize, type Lang } from '../i18n';
+import { useTranslations } from '../i18n/ui';
+import { slugOf } from '../lib/projects';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const t = useTranslations(lang);
+const d = project.data;
+const { Content } = await render(project);
+const slug = slugOf(project);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': d.status === 'public-beta' ? 'SoftwareApplication' : 'CreativeWork',
+  name: d.title,
+  description: d.description,
+  author: { '@type': 'Person', name: 'Caio César', url: 'https://caioocesar.github.io/' },
+  ...(d.status === 'public-beta'
+    ? { applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows, Linux', url: d.links[0]?.href }
+    : {}),
+  dateModified: d.updated.toISOString().slice(0, 10),
+  inLanguage: lang === 'pt' ? 'pt-BR' : 'en',
+};
+---
+
+<Base title={d.title} description={d.description} ogType="article" jsonLd={jsonLd}>
+  <article data-project-page={slug}>
+    <header class="relative overflow-hidden border-b border-line">
+      <div class="grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="container-page relative pt-12 pb-14 sm:pt-16 sm:pb-20">
+        <nav aria-label="Breadcrumb">
+          <a href={localize('/#projects', lang)} class="eyebrow hover:text-fg">← {t('project.back')}</a>
+        </nav>
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          {d.logo && <Image src={d.logo} alt="" width={64} height={64} class="size-14 rounded-2xl sm:size-16" loading="eager" />}
+          <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-6xl">{d.title}</h1>
+          <StatusBadge status={d.status} lang={lang} size="md" />
+        </div>
+        <p class="mt-6 max-w-3xl text-xl leading-relaxed text-pretty sm:text-2xl">{d.tagline}</p>
+        {
+          d.statusNote && (
+            <p class="mt-5 flex max-w-3xl gap-3 rounded-lg border border-line bg-elev p-4 text-[0.9375rem] leading-relaxed text-muted" role="note">
+              <span class="eyebrow shrink-0 pt-0.5">{t('project.status')}</span>
+              <span>{d.statusNote}</span>
+            </p>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container-page grid gap-12 pt-14 lg:grid-cols-[1fr_18rem] lg:gap-16">
+      <div class="min-w-0">
+        <section aria-labelledby="overview">
+          <h2 id="overview" class="eyebrow">{t('project.overview')}</h2>
+          <p class="mt-4 text-lg leading-relaxed text-pretty">{d.summary}</p>
+        </section>
+
+        {
+          d.metrics.length > 0 && (
+            <dl class="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-4">
+              {d.metrics.map((m) => (
+                <div class="flex flex-col bg-elev p-4">
+                  <dt class="text-xs leading-snug text-muted">{m.label}</dt>
+                  <dd class="order-first text-2xl font-semibold tracking-tight">{m.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+
+        {
+          d.architecture && (
+            <section class="mt-16" aria-labelledby="architecture">
+              <h2 id="architecture" class="text-2xl font-semibold tracking-tight">{t('project.architecture')}</h2>
+              <div class="mt-6">
+                <ArchDiagram {...d.architecture} />
+              </div>
+            </section>
+          )
+        }
+
+        {
+          d.features.length > 0 && (
+            <section class="mt-16" aria-labelledby="features">
+              <h2 id="features" class="text-2xl font-semibold tracking-tight">{t('project.features')}</h2>
+              <p class="mt-2 text-muted">{t('project.featuresIntro')}</p>
+              <div class="mt-6">
+                <FeatureTable lang={lang} features={d.features} />
+              </div>
+            </section>
+          )
+        }
+
+        {
+          d.gallery.length > 0 && (
+            <section class="mt-16" aria-labelledby="gallery">
+              <h2 id="gallery" class="text-2xl font-semibold tracking-tight">{t('project.gallery')}</h2>
+              <p class="mt-2 text-muted">{t('project.galleryNote')}</p>
+              <div class="mt-6 grid gap-8">
+                {d.gallery.map((g) => (
+                  <figure>
+                    <a href={g.src.src} class="block rounded-xl border border-line bg-sunk p-2 transition-colors hover:border-line-strong sm:p-3">
+                      <Image
+                        src={g.src}
+                        alt={g.alt}
+                        widths={[480, 800, 1200, 1600]}
+                        sizes="(min-width: 1024px) 760px, 100vw"
+                        class="h-auto w-full rounded-lg"
+                      />
+                    </a>
+                    <figcaption class="mt-3 text-sm leading-relaxed text-muted">{g.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        <div class="prose-body mt-16 border-t border-line pt-14">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="lg:sticky lg:top-24 lg:self-start" aria-label={t('project.overview')}>
+        <dl class="card divide-y divide-line text-[0.9375rem]">
+          <div class="p-5">
+            <dt class="eyebrow">{t('project.role')}</dt>
+            <dd class="mt-1.5 leading-relaxed">{d.role}</dd>
+          </div>
+          <div class="p-5">
+            <dt class="eyebrow">{t('project.period')}</dt>
+            <dd class="mt-1.5">{d.period}</dd>
+          </div>
+          <div class="p-5">
+            <dt class="eyebrow">{t('project.stack')}</dt>
+            <dd class="mt-2 flex flex-wrap gap-1.5">{d.stack.map((s) => <span class="tag">{s}</span>)}</dd>
+          </div>
+          <div class="p-5">
+            <dt class="eyebrow">{t('project.source')}</dt>
+            <dd class="mt-1.5 leading-relaxed text-muted">{d.source}</dd>
+          </div>
+          {
+            d.links.length > 0 && (
+              <div class="p-5">
+                <dt class="eyebrow">{t('project.links')}</dt>
+                <dd class="mt-2">
+                  <ul class="space-y-1.5">
+                    {d.links.map((l) => (
+                      <li>
+                        <a class="link break-words" href={l.href}>
+                          {l.label} <span aria-hidden="true">↗</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )
+          }
+          <div class="p-5">
+            <dt class="eyebrow">{t('project.updated')}</dt>
+            <dd class="mt-1.5">
+              <time datetime={d.updated.toISOString().slice(0, 10)}>{formatDate(d.updated.toISOString(), lang)}</time>
+            </dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </article>
+</Base>

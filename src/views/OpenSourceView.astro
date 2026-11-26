@@ -1,0 +1,118 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ContributionCard from '../components/ContributionCard.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import type { Lang } from '../i18n';
+import { oss } from '../i18n/oss';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = oss[lang];
+
+const all = (await getCollection('contributions')).map((e) => e.data).sort((a, b) => a.order - b.order);
+const merged = all.filter((p) => p.status === 'merged');
+const review = all.filter((p) => p.status === 'review');
+const projects = [...new Set(merged.map((p) => p.project))];
+const lumagl = merged.find((p) => p.repo === 'visgl/luma.gl' && p.number === 3790);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: c.title,
+  description: c.description,
+  hasPart: merged.map((p) => ({ '@type': 'CreativeWork', name: `${p.project} #${p.number}: ${p.title}`, url: p.url })),
+};
+---
+
+<Base title={c.title} description={c.description} jsonLd={jsonLd}>
+  <header class="relative overflow-hidden border-b border-line">
+    <div class="grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="container-page relative pt-14 pb-16 sm:pt-20 sm:pb-20">
+      <SectionHeading as="h1" eyebrow={c.eyebrow} title={c.heading(merged.length, projects.length)} intro={c.intro} />
+      <dl class="mt-10 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+        {
+          c.stats(merged.length, projects.length, review.length).map((s) => (
+            <div class="flex flex-col border-l border-line-strong pl-4">
+              <dt class="text-sm text-muted">{s.label}</dt>
+              <dd class="order-first text-2xl font-semibold tracking-tight">{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </header>
+
+  <div class="container-page pt-12">
+    <section class="card grid gap-6 p-6 sm:p-8 md:grid-cols-[12rem_1fr]" aria-labelledby="transparency">
+      <h2 id="transparency" class="eyebrow pt-1">{c.transparencyTitle}</h2>
+      <div class="space-y-3 leading-relaxed text-muted">
+        {c.transparency.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+
+    {
+      lumagl && (
+        <section class="mt-16" aria-labelledby="highlight">
+          <p class="eyebrow">{c.highlightEyebrow}</p>
+          <h2 id="highlight" class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{c.highlightTitle}</h2>
+          <ol class="mt-8 grid gap-px overflow-hidden rounded-[14px] border border-line bg-line md:grid-cols-4">
+            {c.highlightSteps.map((s, i) => (
+              <li class="bg-elev p-5">
+                <p class="font-mono text-xs text-accent">{String(i + 1).padStart(2, '0')}</p>
+                <h3 class="mt-2 font-semibold">{s.title}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-muted">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    <section class="mt-20" aria-labelledby="merged">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 id="merged" class="text-2xl font-semibold tracking-tight sm:text-3xl">{c.mergedTitle}</h2>
+        <StatusBadge status="merged" lang={lang} size="md" />
+        <span class="text-muted">{merged.length}</span>
+      </div>
+      <p class="mt-2 max-w-3xl text-muted">{c.mergedIntro}</p>
+      <ul class="mt-8 grid gap-5 lg:grid-cols-2" data-testid="merged-list">
+        {
+          merged.map((pr) => (
+            <li>
+              <ContributionCard pr={pr} lang={lang} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="mt-20" aria-labelledby="review">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 id="review" class="text-2xl font-semibold tracking-tight sm:text-3xl">{c.reviewTitle}</h2>
+        <StatusBadge status="review" lang={lang} size="md" />
+        <span class="text-muted">{review.length}</span>
+      </div>
+      <p class="mt-2 max-w-3xl text-muted">{c.reviewIntro}</p>
+      <ul class="mt-8 grid gap-5 lg:grid-cols-2" data-testid="review-list">
+        {
+          review.map((pr) => (
+            <li>
+              <ContributionCard pr={pr} lang={lang} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <p class="mt-14 text-sm text-muted">
+      {c.verify}{' '}
+      <a class="link" href="https://github.com/search?q=author%3Acaioocesar+is%3Apr+is%3Amerged&type=pullrequests">
+        {c.verifyLink} <span aria-hidden="true">↗</span>
+      </a>
+    </p>
+  </div>
+</Base>

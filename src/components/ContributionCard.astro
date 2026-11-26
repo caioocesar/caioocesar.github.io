@@ -1,0 +1,87 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, type Lang } from '../i18n';
+import { useTranslations } from '../i18n/ui';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  pr: CollectionEntry<'contributions'>['data'];
+  lang: Lang;
+  compact?: boolean;
+  headingLevel?: 'h3' | 'h4';
+}
+
+const { pr, lang, compact = false, headingLevel: H = 'h3' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<article class="card flex h-full flex-col p-5 sm:p-6" data-pr={`${pr.repo}#${pr.number}`} data-status={pr.status}>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="font-mono text-xs text-faint">
+      {pr.repo}
+      <span class="text-fg">#{pr.number}</span>
+    </p>
+    <StatusBadge status={pr.status} lang={lang} />
+  </div>
+
+  <H class="mt-3 text-lg leading-snug font-semibold tracking-tight text-pretty">
+    <a href={pr.url} class="hover:underline hover:decoration-accent">
+      <span class="text-muted">{pr.project}:</span>{' '}{pr.title}
+    </a>
+  </H>
+
+  <p class="mt-1.5 text-xs text-faint">
+    {
+      pr.status === 'merged' ? (
+        <>
+          <time datetime={pr.date}>{formatDate(pr.date, lang)}</time> · {t('oss.mergedBy')} @{pr.mergedBy}
+        </>
+      ) : (
+        <>
+          {t('oss.opened')} <time datetime={pr.date}>{formatDate(pr.date, lang)}</time>
+        </>
+      )
+    }
+    {
+      pr.issue && (
+        <>
+          {' · '}
+          <a class="link text-faint" href={pr.issue.url}>
+            issue {pr.issue.label}
+          </a>
+        </>
+      )
+    }
+  </p>
+
+  <dl class="mt-4 space-y-3 text-[0.9375rem] leading-relaxed">
+    <div>
+      <dt class="eyebrow">{t('oss.problem')}</dt>
+      <dd class="mt-1 text-muted">{pr.problem[lang]}</dd>
+    </div>
+    <div>
+      <dt class="eyebrow">{t('oss.solution')}</dt>
+      <dd class="mt-1 text-muted">{pr.solution[lang]}</dd>
+    </div>
+    {
+      !compact && (
+        <div>
+          <dt class="eyebrow">{t('oss.tests')}</dt>
+          <dd class="mt-1 text-muted">{pr.tests[lang]}</dd>
+        </div>
+      )
+    }
+    {
+      !compact && pr.maintainer && (
+        <div class="rounded-lg border border-line bg-sunk p-3">
+          <dt class="eyebrow">{t('oss.maintainer')}</dt>
+          <dd class="mt-1 text-muted">{pr.maintainer[lang]}</dd>
+        </div>
+      )
+    }
+  </dl>
+
+  <div class="mt-auto flex flex-wrap gap-1.5 pt-5">
+    {pr.stack.map((s) => <span class="tag">{s}</span>)}
+  </div>
+</article>

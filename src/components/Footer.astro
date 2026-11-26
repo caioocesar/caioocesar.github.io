@@ -1,0 +1,15 @@
+---
+import { getLang } from '../i18n';
+import { useTranslations } from '../i18n/ui';
+
+const lang = getLang(Astro.url.pathname);
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-line">
+  <div class="container-page flex flex-col gap-3 py-10 text-sm text-faint sm:flex-row sm:items-center sm:justify-between">
+    <p>© {year} Caio César · {t('footer.built')}</p>
+    <a class="link text-muted" href="https://github.com/caioocesar/caioocesar.github.io">{t('footer.source')}</a>
+  </div>
+</footer>

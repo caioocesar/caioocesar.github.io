@@ -1,0 +1,343 @@
+[
+  {
+    "id": "lumagl-3790",
+    "project": "luma.gl",
+    "repo": "visgl/luma.gl",
+    "number": 3790,
+    "url": "https://github.com/visgl/luma.gl/pull/3790",
+    "title": "Optimize shader binding name lookup",
+    "status": "merged",
+    "date": "2026-11-26",
+    "mergedBy": "ibgreen",
+    "stack": [
+      "TypeScript",
+      "WebGL/WebGPU",
+      "Vitest"
+    ],
+    "featured": true,
+    "order": 1,
+    "issue": {
+      "label": "#3414",
+      "url": "https://github.com/visgl/luma.gl/issues/3414"
+    },
+    "problem": {
+      "en": "Shader bindings were looked up by name on every draw call, normalizing names with toLocaleLowerCase on each comparison. The issue reporter measured this path as slow in Safari.",
+      "pt": "Os bindings de shader eram procurados pelo nome a cada draw call, normalizando os nomes com toLocaleLowerCase em cada comparação. O autor da issue mediu esse caminho como lento no Safari."
+    },
+    "solution": {
+      "en": "I proposed a per-layout cache (WeakMap with revalidation) together with a regression test suite. The maintainer chose a simpler stateless lookup that normalizes the requested name once, kept the tests and merged it as a squash commit authored by me.",
+      "pt": "Propus um cache por layout (WeakMap com revalidação) junto com uma suíte de testes de regressão. O mantenedor preferiu uma busca stateless mais simples, que normaliza o nome pedido uma vez, manteve os testes e mesclou tudo num squash com a minha autoria."
+    },
+    "tests": {
+      "en": "Five regression tests merged in a new 117-line spec file (bind-groups.node.spec.ts): exact names, uniform aliases, first-match order and layout mutation. I did not run a Safari benchmark of my own; the Safari measurements in the issue are the reporter's.",
+      "pt": "Cinco testes de regressão mesclados num novo arquivo de 117 linhas (bind-groups.node.spec.ts): nomes exatos, aliases de uniforms, ordem do primeiro match e mutação do layout. Não fiz benchmark próprio no Safari; as medições no Safari da issue são do autor dela."
+    },
+    "maintainer": {
+      "en": "Replaced my cached implementation with a stateless lookup (+9/−1 in bind-groups.ts), removed the cache-specific test and added a reversed-order check. Final commit 1a2fea0 is credited to me.",
+      "pt": "Substituiu minha implementação com cache por uma busca stateless (+9/−1 em bind-groups.ts), removeu o teste específico do cache e acrescentou uma checagem de ordem invertida. O commit final 1a2fea0 tem a minha autoria."
+    }
+  },
+  {
+    "id": "chunkhound-555",
+    "project": "ChunkHound",
+    "repo": "chunkhound/chunkhound",
+    "number": 555,
+    "url": "https://github.com/chunkhound/chunkhound/pull/555",
+    "title": "fix(fetchurl): validate redirect destinations",
+    "status": "merged",
+    "date": "2026-11-19",
+    "mergedBy": "HananKavitzAmat",
+    "stack": [
+      "Python",
+      "Security"
+    ],
+    "featured": true,
+    "order": 2,
+    "issue": {
+      "label": "#478",
+      "url": "https://github.com/chunkhound/chunkhound/issues/478"
+    },
+    "problem": {
+      "en": "SSRF: the URL fetcher validated only the initial URL. A public URL answering with a 302 to a loopback, private or link-local address (for example 169.254.169.254) was followed and its content returned.",
+      "pt": "SSRF: o fetcher validava só a URL inicial. Uma URL pública que respondia com 302 para um endereço de loopback, privado ou link-local (por exemplo 169.254.169.254) era seguida e o conteúdo devolvido."
+    },
+    "solution": {
+      "en": "Every redirect hop is now validated before it is requested, and the browser path validates the final URL. A blocked hop raises a non-retryable error that keeps the existing error contract.",
+      "pt": "Cada salto de redirecionamento passa a ser validado antes da requisição, e o caminho via navegador valida a URL final. Um salto bloqueado gera um erro não repetível que mantém o contrato de erros existente."
+    },
+    "tests": {
+      "en": "Dedicated test module test_fetchurl_ssrf.py covering redirects to blocked ranges.",
+      "pt": "Módulo de testes dedicado, test_fetchurl_ssrf.py, cobrindo redirecionamentos para faixas bloqueadas."
+    }
+  },
+  {
+    "id": "elastica-2336",
+    "project": "Elastica",
+    "repo": "ruflin/Elastica",
+    "number": 2336,
+    "url": "https://github.com/ruflin/Elastica/pull/2336",
+    "title": "Send if_seq_no/if_primary_term in bulk index, create and update actions",
+    "status": "merged",
+    "date": "2026-11-19",
+    "mergedBy": "ruflin",
+    "stack": [
+      "PHP",
+      "Elasticsearch",
+      "PHPUnit"
+    ],
+    "featured": true,
+    "order": 3,
+    "issue": {
+      "label": "#2058",
+      "url": "https://github.com/ruflin/Elastica/issues/2058"
+    },
+    "problem": {
+      "en": "Optimistic concurrency control was silently lost in bulk requests: bulk index, create and update ignored if_seq_no/if_primary_term, so a stale document could overwrite a newer one. Bulk delete dropped if_seq_no = 0, the first sequence number of a shard.",
+      "pt": "O controle de concorrência otimista se perdia em requisições bulk: index, create e update ignoravam if_seq_no/if_primary_term, então um documento desatualizado podia sobrescrever um mais novo. O delete em bulk descartava if_seq_no = 0, o primeiro número de sequência de um shard."
+    },
+    "solution": {
+      "en": "A shared helper adds both options using hasSequenceNumber()/hasPrimaryTerm(), so 0 is kept, and all bulk document actions use it. A create with these options now surfaces Elasticsearch's own error instead of skipping the check.",
+      "pt": "Um helper compartilhado adiciona as duas opções usando hasSequenceNumber()/hasPrimaryTerm(), preservando o 0, e todas as ações bulk de documento passam a usá-lo. Um create com essas opções agora devolve o erro do próprio Elasticsearch em vez de pular a checagem."
+    },
+    "tests": {
+      "en": "New AbstractDocumentTest cases for index, create, update and delete with sequence numbers 5 and 0. With the fix reverted, 8 of the 12 cases fail.",
+      "pt": "Novos casos em AbstractDocumentTest para index, create, update e delete com números de sequência 5 e 0. Com a correção revertida, 8 dos 12 casos falham."
+    },
+    "maintainer": {
+      "en": "Approved by the project's creator, who merged the 9.x branch in and adjusted the PHPStan baseline and a test (9edbb5d).",
+      "pt": "Aprovado pelo criador do projeto, que fez o merge da branch 9.x e ajustou o baseline do PHPStan e um teste (9edbb5d)."
+    }
+  },
+  {
+    "id": "chunkhound-554",
+    "project": "ChunkHound",
+    "repo": "chunkhound/chunkhound",
+    "number": 554,
+    "url": "https://github.com/chunkhound/chunkhound/pull/554",
+    "title": "fix(realtime): let stop() cancel a start during the identity check",
+    "status": "merged",
+    "date": "2026-11-19",
+    "mergedBy": "HananKavitzAmat",
+    "stack": [
+      "Python",
+      "asyncio"
+    ],
+    "featured": false,
+    "order": 4,
+    "issue": {
+      "label": "#537",
+      "url": "https://github.com/chunkhound/chunkhound/issues/537"
+    },
+    "problem": {
+      "en": "Race condition: start() registered itself as the active task only after an awaited identity check, so a stop() during that window had nothing to cancel and the watcher started after stop() returned. This was behind an intermittent test failure.",
+      "pt": "Race condition: start() só se registrava como tarefa ativa depois de uma checagem de identidade com await, então um stop() nessa janela não tinha o que cancelar e o watcher subia depois do stop() retornar. Era a causa de uma falha intermitente de teste."
+    },
+    "solution": {
+      "en": "start() records the current task before the check and clears the record if the check fails or is cancelled, without changing startup-phase error handling.",
+      "pt": "start() registra a tarefa atual antes da checagem e limpa o registro se a checagem falhar ou for cancelada, sem mudar o tratamento de erros da fase de inicialização."
+    },
+    "tests": {
+      "en": "New functional test in the realtime suite reproducing the stop-during-check window.",
+      "pt": "Novo teste funcional na suíte de realtime que reproduz a janela de stop durante a checagem."
+    }
+  },
+  {
+    "id": "subtitleedit-16888",
+    "project": "Subtitle Edit",
+    "repo": "SubtitleEdit/subtitleedit",
+    "number": 16888,
+    "url": "https://github.com/SubtitleEdit/subtitleedit/pull/16888",
+    "title": "Advanced translate: a lone line that is only long no longer fails the file",
+    "status": "merged",
+    "date": "2026-11-14",
+    "mergedBy": "niksedk",
+    "stack": [
+      "C#",
+      ".NET",
+      "LLM (llama.cpp)"
+    ],
+    "featured": true,
+    "order": 5,
+    "issue": {
+      "label": "#16885",
+      "url": "https://github.com/SubtitleEdit/subtitleedit/issues/16885"
+    },
+    "problem": {
+      "en": "LLM translation through llama.cpp rejected outputs longer than a fixed multiple of the source. Chinese to English legitimately grows 3–5× in characters, so a single correct line could fail the whole file.",
+      "pt": "A tradução via LLM (llama.cpp) rejeitava saídas maiores que um múltiplo fixo da origem. Do chinês para o inglês o texto cresce legitimamente de 3 a 5 vezes em caracteres, então uma única linha correta podia derrubar o arquivo inteiro."
+    },
+    "solution": {
+      "en": "A length-only objection no longer fails a lone line; malformed values (leaked prompt example or JSON) are still rejected, and batch-level runaway detection is unchanged. Implements part 1 of the fix suggested in the issue.",
+      "pt": "Uma objeção só de comprimento não derruba mais uma linha isolada; valores malformados (exemplo do prompt ou JSON vazado) continuam rejeitados, e a detecção de runaway em lote não mudou. Implementa a parte 1 da correção sugerida na issue."
+    },
+    "tests": {
+      "en": "New tests run against a local fake llama-server, using the exact line from the issue; the test fails before the change. 1729/1729 in LibUiLogicTests.",
+      "pt": "Novos testes executados contra um llama-server falso local, com a linha exata da issue; o teste falha antes da mudança. 1729/1729 em LibUiLogicTests."
+    }
+  },
+  {
+    "id": "subtitleedit-17027",
+    "project": "Subtitle Edit",
+    "repo": "SubtitleEdit/subtitleedit",
+    "number": 17027,
+    "url": "https://github.com/SubtitleEdit/subtitleedit/pull/17027",
+    "title": "Move captions: captions of one edge move by the same offset",
+    "status": "merged",
+    "date": "2026-11-19",
+    "mergedBy": "niksedk",
+    "stack": [
+      "C#",
+      ".NET",
+      "Image-based subtitles"
+    ],
+    "featured": false,
+    "order": 6,
+    "issue": {
+      "label": "#16360",
+      "url": "https://github.com/SubtitleEdit/subtitleedit/issues/16360"
+    },
+    "problem": {
+      "en": "In the image-based (SUP) editor, “Move captions” placed each caption by its own cropped bitmap edge, so captions on the same line with and without descenders ended at different heights and the baseline jumped.",
+      "pt": "No editor de legendas em imagem (SUP), “Move captions” posicionava cada legenda pela borda do próprio bitmap recortado, então legendas na mesma linha, com e sem descendentes, terminavam em alturas diferentes e o baseline “pulava”."
+    },
+    "solution": {
+      "en": "My commit (7993e4e, +107/−6): captions on the same screen edge share a single offset, taken from the caption that extends furthest toward that edge.",
+      "pt": "Meu commit (7993e4e, +107/−6): legendas da mesma borda da tela compartilham um único deslocamento, calculado a partir da legenda que mais se aproxima dessa borda."
+    },
+    "tests": {
+      "en": "Four new view-model tests, including the exact numbers reported in the issue.",
+      "pt": "Quatro novos testes do view model, incluindo os números exatos relatados na issue."
+    },
+    "maintainer": {
+      "en": "The maintainer added a larger follow-up commit (b3ce9ed, +205/−22) with the “Align by” option and text-baseline alignment as the default. That option is the maintainer's work, not mine.",
+      "pt": "O mantenedor acrescentou um commit maior (b3ce9ed, +205/−22) com a opção “Align by” e o alinhamento pelo baseline do texto como padrão. Essa opção é trabalho do mantenedor, não meu."
+    }
+  },
+  {
+    "id": "subtitleedit-16887",
+    "project": "Subtitle Edit",
+    "repo": "SubtitleEdit/subtitleedit",
+    "number": 16887,
+    "url": "https://github.com/SubtitleEdit/subtitleedit/pull/16887",
+    "title": "Settings search: also find settings grouped inside an item",
+    "status": "merged",
+    "date": "2026-11-14",
+    "mergedBy": "niksedk",
+    "stack": [
+      "C#",
+      ".NET 10",
+      "Avalonia"
+    ],
+    "featured": false,
+    "order": 7,
+    "issue": {
+      "label": "#16614",
+      "url": "https://github.com/SubtitleEdit/subtitleedit/issues/16614"
+    },
+    "problem": {
+      "en": "Searching Settings for “Alignment” found nothing: grouped controls inside an item (font, outline, shadow, margin…) were invisible to search.",
+      "pt": "Buscar “Alignment” nas configurações não encontrava nada: controles agrupados dentro de um item (fonte, contorno, sombra, margem…) ficavam invisíveis para a busca."
+    },
+    "solution": {
+      "en": "Items can declare search terms for the settings they group; the filter matches them in the UI language and in English.",
+      "pt": "Os itens podem declarar termos de busca para as configurações que agrupam; o filtro os encontra no idioma da interface e em inglês."
+    },
+    "tests": {
+      "en": "A unit test and a headless UI test that types into the search box; both fail without the fix. 197/197 in UITests.Features.Options.",
+      "pt": "Um teste unitário e um teste de UI headless que digita na caixa de busca; os dois falham sem a correção. 197/197 em UITests.Features.Options."
+    }
+  },
+  {
+    "id": "subtitleedit-16896",
+    "project": "Subtitle Edit",
+    "repo": "SubtitleEdit/subtitleedit",
+    "number": 16896,
+    "url": "https://github.com/SubtitleEdit/subtitleedit/pull/16896",
+    "title": "Burn-in logo picker opens in the logo's folder",
+    "status": "merged",
+    "date": "2026-11-14",
+    "mergedBy": "niksedk",
+    "stack": [
+      "C#",
+      ".NET",
+      "Avalonia"
+    ],
+    "featured": false,
+    "order": 8,
+    "issue": {
+      "label": "#16609",
+      "url": "https://github.com/SubtitleEdit/subtitleedit/issues/16609"
+    },
+    "problem": {
+      "en": "The burn-in logo file picker opened wherever the last dialog had been, usually the previous video's folder.",
+      "pt": "O seletor de logo do burn-in abria onde estivesse o último diálogo, normalmente a pasta do vídeo anterior."
+    },
+    "solution": {
+      "en": "The picker starts in the current logo's folder, then the last logo folder (a new persisted setting), and falls back to the system default.",
+      "pt": "O seletor abre na pasta do logo atual, depois na última pasta de logo (uma nova configuração persistida), e volta ao padrão do sistema quando nenhuma existe."
+    },
+    "tests": {
+      "en": "Five new tests for the fallback chain; 68/68 in the BurnIn suites.",
+      "pt": "Cinco novos testes para a cadeia de fallback; 68/68 nas suítes de BurnIn."
+    }
+  },
+  {
+    "id": "chunkhound-553",
+    "project": "ChunkHound",
+    "repo": "chunkhound/chunkhound",
+    "number": 553,
+    "url": "https://github.com/chunkhound/chunkhound/pull/553",
+    "title": "fix(realtime): skip new directories inside excluded paths",
+    "status": "review",
+    "date": "2026-11-19",
+    "stack": [
+      "Python",
+      "File watching"
+    ],
+    "order": 9,
+    "issue": {
+      "label": "#549",
+      "url": "https://github.com/chunkhound/chunkhound/issues/549"
+    },
+    "problem": {
+      "en": "A dependency install inside an excluded path (such as node_modules/) queued thousands of directory walks that could never index a file, blocking real changes for hours.",
+      "pt": "Uma instalação de dependências dentro de um caminho excluído (como node_modules/) enfileirava milhares de varreduras de diretório que nunca indexariam um arquivo, bloqueando mudanças reais por horas."
+    },
+    "solution": {
+      "en": "Excluded directories are filtered when created and pruned during walks, using the same ignore engine as initial indexing.",
+      "pt": "Diretórios excluídos são filtrados na criação e podados durante as varreduras, com o mesmo mecanismo de ignore da indexação inicial."
+    },
+    "tests": {
+      "en": "New realtime cleanup consistency tests.",
+      "pt": "Novos testes de consistência de limpeza no realtime."
+    }
+  },
+  {
+    "id": "sunshine-6096",
+    "project": "Sunshine",
+    "repo": "SunshineStream/Sunshine",
+    "number": 6096,
+    "url": "https://github.com/SunshineStream/Sunshine/pull/6096",
+    "title": "fix(web-ui): serve the web UI under a configured base path for reverse proxies",
+    "status": "review",
+    "date": "2026-11-13",
+    "stack": [
+      "C++",
+      "Vue",
+      "Vite"
+    ],
+    "order": 10,
+    "problem": {
+      "en": "Since the single-page refactor, the web UI resolves assets, API calls and routes against the domain root, so it fails to load behind a reverse proxy on a sub-path.",
+      "pt": "Desde o refactor para single-page, a interface web resolve assets, chamadas de API e rotas a partir da raiz do domínio, e por isso não carrega atrás de um proxy reverso em um subcaminho."
+    },
+    "solution": {
+      "en": "Following review, an explicit, validated server setting (web_ui_base_path) instead of inferring the path from the URL.",
+      "pt": "Seguindo a revisão, uma configuração explícita e validada no servidor (web_ui_base_path), em vez de inferir o caminho pela URL."
+    },
+    "tests": {
+      "en": "C++ unit tests for config parsing and the HTTP layer, plus web tests.",
+      "pt": "Testes unitários em C++ para o parsing da configuração e a camada HTTP, além de testes web."
+    }
+  }
+]

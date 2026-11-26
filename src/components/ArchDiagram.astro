@@ -1,0 +1,84 @@
+---
+/**
+ * Layered architecture diagram rendered as semantic HTML: an ordered list of layers,
+ * each with its components. It reflows on small screens and is readable by screen readers.
+ */
+interface Props {
+  caption: string;
+  layers: { name: string; nodes: { label: string; detail?: string }[] }[];
+  note?: string;
+}
+const { caption, layers, note } = Astro.props;
+---
+
+<figure class="arch card overflow-hidden p-4 sm:p-6">
+  <ol class="space-y-0" aria-label={caption}>
+    {
+      layers.map((layer, i) => (
+        <li class="layer">
+          <div class="grid gap-3 sm:grid-cols-[9.5rem_1fr] sm:gap-5">
+            <p class="eyebrow pt-1 sm:pt-3">
+              <span class="text-accent">{String(i + 1).padStart(2, '0')}</span> {layer.name}
+            </p>
+            <ul class="nodes grid gap-2.5" style={`--cols:${Math.min(layer.nodes.length, 4)}`}>
+              {layer.nodes.map((node) => (
+                <li class="node">
+                  <span class="block text-sm font-semibold text-fg">{node.label}</span>
+                  {node.detail && <span class="mt-0.5 block text-xs leading-snug text-muted">{node.detail}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {i < layers.length - 1 && (
+            <div class="connector" aria-hidden="true">
+              <svg width="12" height="22" viewBox="0 0 12 22">
+                <path d="M6 0v18M1.5 13.5 6 18l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption class="mt-5 border-t border-line pt-4 text-sm text-muted">
+    {caption}
+    {note && <span class="mt-1 block text-faint">{note}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .nodes {
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) {
+    .nodes {
+      grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .nodes {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+  }
+  .node {
+    border: 1px solid var(--line-strong);
+    background: var(--bg-sunk);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    min-width: 0;
+  }
+  .layer:first-child .node {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+  }
+  .connector {
+    display: flex;
+    justify-content: center;
+    color: var(--fg-faint);
+    padding: 0.35rem 0;
+  }
+  @media (min-width: 640px) {
+    .connector {
+      padding-left: 10.75rem;
+    }
+  }
+</style>

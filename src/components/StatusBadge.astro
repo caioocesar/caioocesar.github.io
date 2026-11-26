@@ -1,0 +1,78 @@
+---
+import type { Lang } from '../i18n';
+import { useTranslations, type UiKey } from '../i18n/ui';
+
+type Status =
+  | 'merged'
+  | 'review'
+  | 'public-beta'
+  | 'in-development'
+  | 'private-research'
+  | 'available'
+  | 'beta'
+  | 'experimental'
+  | 'in-progress'
+  | 'planned';
+
+interface Props {
+  status: Status;
+  lang: Lang;
+  size?: 'sm' | 'md';
+}
+
+const { status, lang, size = 'sm' } = Astro.props;
+const t = useTranslations(lang);
+
+const key: UiKey = (
+  ['available', 'beta', 'experimental', 'in-progress', 'planned'].includes(status) ? `feature.${status}` : `status.${status}`
+) as UiKey;
+
+const tone: Record<Status, string> = {
+  merged: 'merged',
+  review: 'review',
+  'public-beta': 'ok',
+  available: 'ok',
+  beta: 'ok',
+  'in-development': 'warn',
+  'in-progress': 'warn',
+  experimental: 'warn',
+  'private-research': 'idle',
+  planned: 'idle',
+};
+---
+
+<span class:list={['badge', `tone-${tone[status]}`, size === 'md' ? 'badge-md' : '']} data-status={status}>
+  <span class="dot" aria-hidden="true"></span>{t(key)}
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.15rem 0.55rem 0.15rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 560;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--c);
+    background: var(--c-soft);
+    border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+  }
+  .badge-md {
+    font-size: 0.8125rem;
+    padding: 0.25rem 0.7rem 0.25rem 0.6rem;
+  }
+  .dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: currentColor;
+  }
+  .tone-merged { --c: var(--merged); --c-soft: var(--merged-soft); }
+  .tone-review { --c: var(--review); --c-soft: var(--review-soft); }
+  .tone-ok { --c: var(--ok); --c-soft: var(--ok-soft); }
+  .tone-warn { --c: var(--warn); --c-soft: var(--warn-soft); }
+  .tone-idle { --c: var(--idle); --c-soft: var(--idle-soft); }
+</style>

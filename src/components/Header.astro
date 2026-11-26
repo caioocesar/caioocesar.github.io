@@ -1,0 +1,126 @@
+---
+import { getLang, localize, switchLang, stripLang } from '../i18n';
+import { useTranslations } from '../i18n/ui';
+import ThemeToggle from './ThemeToggle.astro';
+
+const lang = getLang(Astro.url.pathname);
+const t = useTranslations(lang);
+const current = stripLang(Astro.url.pathname);
+const other = lang === 'en' ? 'pt' : 'en';
+
+const items = [
+  { href: localize('/projects/catscribe/', lang), label: t('nav.catscribe'), match: '/projects/catscribe/' },
+  { href: localize('/#projects', lang), label: t('nav.projects'), match: '/projects/' },
+  { href: localize('/open-source/', lang), label: t('nav.oss'), match: '/open-source/' },
+  { href: localize('/#experience', lang), label: t('nav.experience'), match: null },
+  { href: localize('/#contact', lang), label: t('nav.contact'), match: null },
+];
+
+const isCurrent = (match: string | null) => {
+  if (!match) return false;
+  if (match === '/projects/') return current.startsWith('/projects/') && current !== '/projects/catscribe/';
+  return current === match;
+};
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70"
+>
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href={localize('/', lang)} class="group flex items-center gap-2.5 font-semibold tracking-tight">
+      <img src="/favicon.svg" alt="" width="28" height="28" class="size-7" />
+      <span>Caio César</span>
+    </a>
+
+    <nav aria-label={t('nav.label')} class="hidden md:block">
+      <ul class="flex items-center gap-1 text-[0.9375rem]">
+        {
+          items.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.match) ? 'page' : undefined}
+                class="rounded-md px-3 py-2 text-muted transition-colors hover:text-fg aria-[current=page]:text-fg aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:underline-offset-8"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <a
+        href={switchLang(Astro.url.pathname, other)}
+        hreflang={other === 'pt' ? 'pt-BR' : 'en'}
+        lang={other === 'pt' ? 'pt-BR' : 'en'}
+        aria-label={t('lang.switch')}
+        title={t('lang.switch')}
+        data-testid="lang-switch"
+        class="inline-flex h-9 items-center rounded-md border border-line px-2.5 font-mono text-xs text-muted transition-colors hover:border-line-strong hover:text-fg"
+      >
+        {other === 'pt' ? 'PT' : 'EN'}
+      </a>
+      <ThemeToggle label={t('theme.toggle')} />
+      <button
+        type="button"
+        class="inline-flex size-9 items-center justify-center rounded-md border border-line text-muted hover:text-fg md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label={t('nav.menu')}
+        data-label-open={t('nav.menu')}
+        data-label-close={t('nav.close')}
+        data-menu-toggle
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path data-icon-open d="M4 7h16M4 12h16M4 17h16"></path>
+          <path data-icon-close d="M6 6l12 12M18 6L6 18" class="hidden"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" aria-label={t('nav.label')} class="hidden border-t border-line bg-bg md:hidden" data-mobile-nav>
+    <ul class="container-page flex flex-col py-3">
+      {
+        items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.match) ? 'page' : undefined}
+              class="block rounded-md px-2 py-3 text-lg text-muted hover:text-fg aria-[current=page]:text-fg"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const nav = document.querySelector<HTMLElement>('[data-mobile-nav]');
+  if (button && nav) {
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', (open ? button.dataset.labelClose : button.dataset.labelOpen) ?? '');
+      nav.classList.toggle('hidden', !open);
+      button.querySelector('[data-icon-open]')?.classList.toggle('hidden', open);
+      button.querySelector('[data-icon-close]')?.classList.toggle('hidden', !open);
+    };
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    nav.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        button.focus();
+      }
+    });
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && setOpen(false));
+  }
+</script>

@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import ProjectView from '../../../views/ProjectView.astro';
+import { projectPaths } from '../../../lib/projects';
+
+export const getStaticPaths = (() => projectPaths('pt')) satisfies GetStaticPaths;
+
+const { project } = Astro.props as { project: CollectionEntry<'projects'> };
+---
+
+<ProjectView project={project} lang="pt" />
