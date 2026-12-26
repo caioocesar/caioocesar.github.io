@@ -54,10 +54,20 @@ test('sitemap lists every page', async () => {
   const sitemap = await readFile(path.join(dist, 'sitemap-0.xml'), 'utf8');
   const files = (await walk(dist)).filter((f) => f.endsWith('index.html'));
   for (const f of files) {
+    if (/http-equiv="refresh"/.test(await readFile(f, 'utf8'))) continue; // an old address, not a page
     const rel = path.relative(dist, path.dirname(f)).replaceAll('\\', '/');
     const url = `https://caioocesar.github.io/${rel ? `${rel}/` : ''}`;
     assert.ok(sitemap.includes(`<loc>${url}</loc>`), `sitemap missing ${url}`);
   }
+});
+
+test('the old SEON address leads to IEN Agent in both languages', async () => {
+  for (const lang of ['', 'pt/']) {
+    const html = await readFile(path.join(dist, lang, 'projects', 'seon', 'index.html'), 'utf8');
+    assert.match(html, new RegExp(`http-equiv="refresh" content="0;url=/${lang}projects/ien-agent/"`));
+  }
+  const sitemap = await readFile(path.join(dist, 'sitemap-0.xml'), 'utf8');
+  assert.doesNotMatch(sitemap, /projects\/seon/);
 });
 
 // Privacy guard: nothing that identifies private infrastructure, credentials,

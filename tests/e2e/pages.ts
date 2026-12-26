@@ -3,7 +3,7 @@ export const neutralPaths = [
   '/',
   '/open-source/',
   '/projects/catscribe/',
-  '/projects/seon/',
+  '/projects/ien-agent/',
   '/projects/asset-pipeline/',
   '/projects/wheel-of-time-community-mod/',
 ];

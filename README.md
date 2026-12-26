@@ -2,7 +2,7 @@
 
 My professional portfolio, published at **https://caioocesar.github.io** (English) and **https://caioocesar.github.io/pt/** (Brazilian Portuguese).
 
-It presents CatScribe Translate (the main case study), my merged open source contributions, two private projects in development (SEON and AssetPipeline) and one public, unofficial engineering project (Wheel of Time Community Mod). Every claim either links to public evidence or is marked with its real status.
+It presents CatScribe Translate (the main case study), my merged open source contributions, two private projects in development (IEN Agent, formerly SEON, and AssetPipeline) and one public, unofficial engineering project (Wheel of Time Community Mod). Every claim either links to public evidence or is marked with its real status.
 
 ## Stack
 
@@ -84,4 +84,4 @@ English is the default language at `/`; Brazilian Portuguese lives under `/pt/`.
 - **Code** (components, layouts, configuration, tests): MIT, see [LICENSE](LICENSE).
 - **Content** (texts, project descriptions, screenshots, logos, OG image): © Caio César, all rights reserved. CatScribe Translate screenshots and logo are from my own product.
 - **Fonts:** Inter and JetBrains Mono, SIL Open Font License 1.1, via Fontsource.
-- Project names such as luma.gl, Elastica, ChunkHound, Subtitle Edit and Sunshine belong to their owners; the site only links to my public pull requests. SEON is an independent research project, not affiliated with SEON Technologies.
+- Project names such as luma.gl, Elastica, ChunkHound, Subtitle Edit and Sunshine belong to their owners; the site only links to my public pull requests. IEN Agent, formerly SEON, is an independent project, not affiliated with SEON Technologies.
