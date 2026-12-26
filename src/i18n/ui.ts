@@ -38,7 +38,7 @@ const en = {
   'project.source': 'Source',
   'project.features': 'Capabilities and their real status',
   'project.featuresIntro':
-    'Each item is marked with its state as of the last update of this page. Only items marked Available or Beta can be used today.',
+    'Each item is marked with its state as of the last update of this page. Only items marked Available or Beta work today.',
   'project.architecture': 'Architecture',
   'project.gallery': 'Screenshots',
   'project.galleryNote': 'Real screenshots of the application.',
@@ -101,7 +101,7 @@ const pt: Record<UiKey, string> = {
   'project.source': 'Código',
   'project.features': 'Capacidades e seu estado real',
   'project.featuresIntro':
-    'Cada item mostra o estado na última revisão desta página. Só os itens marcados como Disponível ou Beta podem ser usados hoje.',
+    'Cada item mostra o estado na última revisão desta página. Só os itens marcados como Disponível ou Beta funcionam hoje.',
   'project.architecture': 'Arquitetura',
   'project.gallery': 'Capturas de tela',
   'project.galleryNote': 'Capturas reais da aplicação.',
